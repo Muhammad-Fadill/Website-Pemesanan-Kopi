@@ -16,3 +16,14 @@ git commit -m "Menambahkan catatan perintah git"
 <!-- untuk mengupload ke branch yang di tentukan -->
 git push -u origin fadil
 
+<!-- cara upload dari branch mu ke main -->
+git push origin fadil:main
+
+<!-- untuk mengambil kode yang sudah di update oleh tim mu -->
+git pull origin main
+
+<!-- lakukan ini supaya bisa ngambil lagi -->
+git add .
+git commit -m "Ngambil perubahan si star"
+git pull origin main
+<!-- lalu muncul seperti peringtan klik accept incoming untuk pakai terbaru dair star -->
