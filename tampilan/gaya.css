@@ -1,0 +1,33 @@
+body { margin: 0; background: #FAF5EF; color: #2B1A10; font-family: Figtree, sans-serif; }
+header { display: flex; gap: 28px; align-items: center; padding: 14px 28px; background: #4A2C1D; color: #fff; }
+header b { font: 700 20px Bitter, serif; }
+header a { color: #fff; }
+header form { margin-left: auto; }
+header .polos { color: #fff; }
+main { max-width: 1100px; margin: auto; padding: 20px 28px; }
+h1, h2 { font-family: Bitter, serif; }
+a { color: #4A2C1D; }
+label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+input, select { min-height: 38px; border: 1px solid #8B7264; border-radius: 4px; padding: 0 8px; font: inherit; }
+button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: #4A2C1D; color: #fff; font: 600 14px Figtree, sans-serif; cursor: pointer; }
+button.emas { background: #D99A55; color: #2B1A10; }
+button.polos { background: none; }
+button.merah { color: #8A2A14; }
+:focus-visible { outline: 3px solid #D99A55; outline-offset: 2px; }
+.sempit { max-width: 380px; margin: auto; }
+.tengah { text-align: center; }
+#qr { display: inline-block; background: #fff; padding: 16px; }
+.dua { display: grid; grid-template-columns: 1fr 290px; gap: 24px; align-items: start; }
+.kisi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tiga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.kartu, article { border-top: 2px dashed #B59A84; background: #FFFDFA; padding: 12px; margin-bottom: 12px; }
+.kartu { align-items: center; }
+.kartu img { width: 120px; height: 120px; object-fit: cover; }
+.kartu input { width: 70px; }
+.kecil { width: 56px; height: 56px; object-fit: cover; }
+.baris { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.isian { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; border-top: 2px dashed #B59A84; padding: 10px 0; }
+.pesan { background: #FBEBD6; padding: 10px 14px; }
+table { width: 100%; border-collapse: collapse; background: #FFFDFA; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #DCCBBB; }
+@media (max-width: 800px) { .dua, .tiga { grid-template-columns: 1fr; } .kisi { grid-template-columns: repeat(2, 1fr); } header { flex-wrap: wrap; } }
