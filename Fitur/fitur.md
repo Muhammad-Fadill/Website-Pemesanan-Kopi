@@ -24,22 +24,22 @@ Kasir membuat pesanan → pelanggan bayar QRIS → kasir cek uang masuk → koki
 ## Admin
 - Tambah, ubah, dan hapus menu (nama, harga, kategori, foto).
 - Tandai menu tersedia atau habis.
-- Kelola akun staf (usulan).
 
-## Gudang
+## Admin: gudang
 - Tambah, ubah, dan hapus bahan.
 - Catat stok masuk beserta nama pemasok.
 - Catat stok keluar beserta nama penerima.
 - Catatan stok keluar bisa diubah, tidak bisa dihapus.
 - Tanda untuk stok yang menipis.
 
-## Keuangan
+## Admin: keuangan
 - Lihat uang masuk dari penjualan.
 - Catat pengeluaran.
 - Lihat arus kas dan selisihnya.
 - Unduh laporan.
 
 ## Owner
+- Ubah nama, username, dan kata sandi akun staf.
 - Ringkasan pendapatan dan jumlah pesanan hari ini.
 - Lihat semua pesanan, keuangan, dan stok (hanya melihat).
 - Menu terlaris.

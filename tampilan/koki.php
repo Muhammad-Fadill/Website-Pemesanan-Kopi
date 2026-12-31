@@ -11,9 +11,9 @@ header('Refresh: 15'); // pesanan baru muncul sendiri
 atas('Antrian pesanan', $u);
 echo '<div class="tiga">';
 foreach ($alur as $status => [, $judul, $tombol]) {
-    echo "<section><h2>$judul</h2>";
+    echo "<section class='$status'><h2>$judul</h2>";
     foreach (sql('SELECT * FROM pesanan WHERE status = ? ORDER BY dibayar_pada', [$status]) as $p) {
-        echo '<article><b>' . kode($p['id']) . ', meja ' . h($p['nomor_meja']) . '</b>';
+        echo '<article><b class="nomor">' . kode($p['id']) . '</b><span>Meja ' . h($p['nomor_meja']) . '</span>';
         foreach (sql('SELECT i.*, m.foto FROM pesanan_item i JOIN menu m ON m.id = i.menu_id WHERE pesanan_id = ?', [$p['id']]) as $i) {
             echo '<div class="baris"><img class="kecil" src="' . foto($i['foto']) . '" alt="">' . (int) $i['jumlah'] . ' ' . h($i['nama_menu']) . '</div>';
         }

@@ -2,15 +2,22 @@
 require __DIR__ . '/../Fitur/config.php';
 $u = wajib_peran('admin');
 
-// Hanya menerima gambar asli, dan nama file diganti acak
+// Hanya menerima gambar asli. Gambar dibuat ulang agar kode tersembunyi ikut terbuang.
 function unggah_foto() {
     $f = $_FILES['foto'] ?? null;
     if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) return null;
-    $jenis = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    $tipe = $f['error'] === UPLOAD_ERR_OK ? (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) : '';
-    if (!isset($jenis[$tipe]) || $f['size'] > 2000000 || !getimagesize($f['tmp_name'])) throw new RuntimeException('Foto harus JPG, PNG, atau WEBP, maksimal 2 MB.');
-    $nama = bin2hex(random_bytes(12)) . '.' . $jenis[$tipe];
-    if (!move_uploaded_file($f['tmp_name'], __DIR__ . '/foto/' . $nama)) throw new RuntimeException('Foto gagal disimpan.');
+    if (!function_exists('imagecreatefromstring')) throw new RuntimeException('Aktifkan extension=gd di php.ini, lalu restart Apache.');
+    $tolak = 'Foto harus JPG, PNG, atau WEBP, maksimal 2 MB dan 4000 piksel.';
+    if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name']) || $f['size'] > 2000000) throw new RuntimeException($tolak);
+    $tipe = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    $ukuran = @getimagesize($f['tmp_name']);
+    if (!in_array($tipe, ['image/jpeg', 'image/png', 'image/webp'], true) || !$ukuran || max($ukuran[0], $ukuran[1]) > 4000) throw new RuntimeException($tolak);
+    $gambar = @imagecreatefromstring(file_get_contents($f['tmp_name']));
+    if (!$gambar) throw new RuntimeException($tolak);
+    imagepalettetotruecolor($gambar);
+    imagesavealpha($gambar, true);
+    $nama = bin2hex(random_bytes(12)) . '.png';
+    if (!imagepng($gambar, __DIR__ . '/foto/' . $nama)) throw new RuntimeException('Foto gagal disimpan.');
     return $nama;
 }
 
@@ -43,8 +50,12 @@ function form_menu($m) { ?>
 <?php }
 
 atas('Kelola menu', $u);
-echo '<h2>Tambah menu</h2>';
-form_menu(['id' => 0, 'foto' => null, 'nama' => '', 'harga' => '', 'kategori' => 'minuman', 'tersedia' => 1]);
-echo '<h2>Daftar menu</h2>';
-foreach (sql('SELECT * FROM menu WHERE dihapus_pada IS NULL ORDER BY kategori, nama') as $m) form_menu($m);
+$ubah = sql('SELECT * FROM menu WHERE id = ? AND dihapus_pada IS NULL', [(int) ($_GET['ubah'] ?? 0)])->fetch();
+echo '<h2>' . ($ubah ? 'Ubah menu' : 'Tambah menu') . '</h2>';
+form_menu($ubah ?: ['id' => 0, 'foto' => null, 'nama' => '', 'harga' => '', 'kategori' => 'minuman', 'tersedia' => 1]);
+echo '<h2>Daftar menu</h2><div class="gulir"><table><tr><th>Foto</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>';
+foreach (sql('SELECT * FROM menu WHERE dihapus_pada IS NULL ORDER BY kategori, nama') as $m) {
+    echo '<tr><td><img class="kecil" src="' . foto($m['foto']) . '" alt=""></td><td>' . h($m['nama']) . '</td><td>' . h($m['kategori']) . '</td><td>' . rp($m['harga']) . '</td><td>' . ($m['tersedia'] ? 'Tersedia' : 'Habis') . '</td><td><a href="admin.php?ubah=' . $m['id'] . '">Ubah</a></td></tr>';
+}
+echo '</table></div>';
 bawah();

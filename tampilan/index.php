@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/../Fitur/config.php';
-$halaman = ['kasir' => 'kasir.php', 'admin' => 'admin.php', 'koki' => 'koki.php', 'owner' => 'laporan.php', 'keuangan' => 'laporan.php', 'gudang' => 'gudang.php'];
+$halaman = ['kasir' => 'kasir.php', 'admin' => 'admin.php', 'koki' => 'koki.php', 'owner' => 'laporan.php'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $u = sql('SELECT *, dikunci_sampai > NOW() AS terkunci FROM users WHERE username = ? AND aktif = 1', [teks('username')])->fetch();
@@ -8,6 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         sql('UPDATE users SET gagal = 0, dikunci_sampai = NULL WHERE id = ?', [$u['id']]);
         session_regenerate_id(true);
         $_SESSION['id'] = $u['id'];
+        $_SESSION['cap'] = hash('sha256', $u['password_hash']);
         pindah($halaman[$u['peran']]);
     }
     if ($u && !$u['terkunci']) {

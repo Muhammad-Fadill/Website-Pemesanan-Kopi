@@ -1,11 +1,11 @@
 <?php
 require __DIR__ . '/../Fitur/config.php';
-$u = wajib_peran('keuangan', 'owner');
-$keuangan = $u['peran'] === 'keuangan';
+$u = wajib_peran('admin', 'owner');
+$keuangan = $u['peran'] === 'admin';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $keuangan) {
     coba(function () use ($u) {
-        if (teks('keterangan') === '' || !angka('jumlah') || teks('tanggal') === '') throw new RuntimeException('Lengkapi isian.');
+        if (teks('keterangan') === '' || !angka('jumlah') || !preg_match('/^\d{4}-\d{2}-\d{2}$/', teks('tanggal'))) throw new RuntimeException('Lengkapi isian.');
         sql('INSERT INTO pengeluaran (tanggal, keterangan, jumlah, dicatat_oleh) VALUES (?,?,?,?)', [teks('tanggal'), teks('keterangan'), angka('jumlah'), $u['id']]);
     }, 'laporan.php');
 }
@@ -23,7 +23,9 @@ if (isset($_GET['unduh'])) {
 }
 function tabel($judul, $query) {
     echo "<h2>$judul</h2><table>";
-    foreach (sql($query)->fetchAll() as $n => $r) {
+    $data = sql($query)->fetchAll();
+    if (!$data) echo '<tr><td class="kosong">Belum ada data.</td></tr>';
+    foreach ($data as $n => $r) {
         if (!$n) echo '<tr><th>' . implode('</th><th>', array_map('h', array_keys($r))) . '</th></tr>';
         echo '<tr><td>' . implode('</td><td>', array_map('h', $r)) . '</td></tr>';
     }
@@ -32,8 +34,9 @@ function tabel($judul, $query) {
 atas($keuangan ? 'Arus kas' : 'Ringkasan', $u);
 $t = sql('SELECT COALESCE(SUM(masuk),0) m, COALESCE(SUM(keluar),0) k FROM arus_kas')->fetch();
 $hari = sql("SELECT COALESCE(SUM(total),0) t, COUNT(*) n FROM pesanan WHERE DATE(dibayar_pada) = CURDATE() AND status <> 'batal'")->fetch();
-echo '<p>Hari ini: <b>' . rp($hari['t']) . '</b> dari ' . $hari['n'] . ' pesanan.</p>';
-echo '<p>Semua waktu: masuk <b>' . rp($t['m']) . '</b>, keluar <b>' . rp($t['k']) . '</b>, selisih <b>' . rp($t['m'] - $t['k']) . '</b></p>';
+echo '<div class="angka">';
+foreach (['Penjualan hari ini' => rp($hari['t']), 'Pesanan hari ini' => $hari['n'], 'Total uang masuk' => rp($t['m']), 'Total uang keluar' => rp($t['k']), 'Selisih' => rp($t['m'] - $t['k'])] as $nama => $nilai) echo "<p>$nama<b>$nilai</b></p>";
+echo '</div>';
 if ($keuangan): ?>
   <form method="post" class="isian"><?= token() ?>
     <label>Tanggal <input type="date" name="tanggal" value="<?= date('Y-m-d') ?>" required></label>
@@ -43,9 +46,9 @@ if ($keuangan): ?>
     <a href="laporan.php?unduh=1">Unduh laporan</a>
   </form>
 <?php endif;
-tabel('Arus kas', 'SELECT waktu Waktu, keterangan Keterangan, masuk Masuk, keluar Keluar FROM arus_kas ORDER BY waktu DESC LIMIT 100');
+tabel('Arus kas', 'SELECT DATE_FORMAT(waktu, "%d-%m-%Y %H:%i") Waktu, keterangan Keterangan, CONCAT("Rp", FORMAT(masuk, 0, "de_DE")) Masuk, CONCAT("Rp", FORMAT(keluar, 0, "de_DE")) Keluar FROM arus_kas ORDER BY waktu DESC LIMIT 100');
 if (!$keuangan) {
-    tabel('Pesanan terbaru', 'SELECT id Nomor, nomor_meja Meja, total Total, status Status FROM pesanan ORDER BY id DESC LIMIT 50');
+    tabel('Pesanan terbaru', 'SELECT id Nomor, nomor_meja Meja, CONCAT("Rp", FORMAT(total, 0, "de_DE")) Total, status Status FROM pesanan ORDER BY id DESC LIMIT 50');
     tabel('Menu terlaris', 'SELECT i.nama_menu Menu, SUM(i.jumlah) Terjual FROM pesanan_item i JOIN pesanan p ON p.id = i.pesanan_id WHERE p.dibayar_pada IS NOT NULL GROUP BY i.nama_menu ORDER BY Terjual DESC LIMIT 5');
     tabel('Stok bahan', 'SELECT nama Bahan, stok Stok, satuan Satuan, stok_minimum Minimum FROM bahan WHERE dihapus_pada IS NULL ORDER BY stok - stok_minimum');
 }

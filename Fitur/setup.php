@@ -8,7 +8,7 @@ $db->exec('ALTER TABLE users ADD COLUMN IF NOT EXISTS gagal INT NOT NULL DEFAULT
 
 $s = $db->prepare('INSERT INTO users (nama, username, password_hash, peran) VALUES (?,?,?,?)
     ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), gagal = 0, dikunci_sampai = NULL');
-foreach (['kasir', 'admin', 'koki', 'owner', 'keuangan', 'gudang'] as $peran) {
+foreach (['kasir', 'koki', 'admin', 'owner'] as $peran) {
     echo "Kata sandi untuk '$peran' (minimal 8 huruf): ";
     $sandi = trim(fgets(STDIN));
     if (strlen($sandi) < 8) { echo "Terlalu pendek, dilewati.\n"; continue; }
